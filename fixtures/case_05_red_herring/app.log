@@ -1,0 +1,23 @@
+2026-12-17 14:00:00 INFO  scheduler tick ok
+2026-12-17 14:01:00 INFO  scheduler tick ok
+2026-12-17 14:02:00 INFO  scheduler tick ok
+2026-12-17 14:03:00 INFO  scheduler tick ok
+2026-12-17 14:04:00 INFO  scheduler tick ok
+2026-12-17 14:05:00 INFO  scheduler tick ok
+2026-12-17 14:06:00 INFO  scheduler tick ok
+2026-12-17 14:06:31 WARN  session_start(): open(/var/lib/php/sessions/sess_9f2c, O_RDWR) failed: Permission denied (13)
+2026-12-17 14:06:31 WARN  login handler: session not persisted for user_id=4417, redirecting to /login
+2026-12-17 14:07:00 INFO  scheduler tick ok
+2026-12-17 14:08:00 INFO  scheduler tick ok
+2026-12-17 14:09:00 INFO  scheduler tick ok
+2026-12-17 14:10:00 INFO  scheduler tick ok
+2026-12-17 14:11:00 INFO  scheduler tick ok
+2026-12-17 14:12:00 INFO  scheduler tick ok
+2026-12-17 14:13:00 INFO  scheduler tick ok
+2026-12-17 14:14:02 WARN  session_start(): open(/var/lib/php/sessions/sess_b81a, O_RDWR) failed: Permission denied (13)
+2026-12-17 14:14:00 INFO  scheduler tick ok
+2026-12-17 14:15:00 INFO  scheduler tick ok
+2026-12-17 14:16:00 INFO  scheduler tick ok
+2026-12-17 14:17:00 INFO  scheduler tick ok
+2026-12-17 14:18:00 INFO  scheduler tick ok
+2026-12-17 14:19:00 INFO  scheduler tick ok

@@ -1,0 +1,11 @@
+$ ls -ld /var/lib/php/sessions
+drwx------ 2 root root 4096 Dec 17 13:58 /var/lib/php/sessions
+
+$ ps -o user,cmd -C php-fpm8.3
+USER     CMD
+root     php-fpm: master process
+www-data php-fpm: pool www
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        40G   18G   20G  48% /

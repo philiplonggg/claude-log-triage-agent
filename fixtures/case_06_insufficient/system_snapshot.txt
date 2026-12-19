@@ -1,0 +1,13 @@
+$ systemctl status report-api
+* report-api.service - Report API
+     Loaded: loaded (/etc/systemd/system/report-api.service; enabled)
+     Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       2.4Gi       2.9Gi       8.0Mi       2.4Gi       5.0Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        80G   31G   46G  41% /

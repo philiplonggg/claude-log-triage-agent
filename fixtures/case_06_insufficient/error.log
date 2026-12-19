@@ -1,0 +1,4 @@
+2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: "GET /api/report HTTP/1.1", upstream: "http://127.0.0.1:8000/api/report"
+2026/12/18 09:14:30 [error] 744#744: *929 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.46, request: "GET /api/report HTTP/1.1", upstream: "http://127.0.0.1:8000/api/report"
+2026/12/18 09:15:00 [error] 744#744: *930 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.63, request: "GET /api/report HTTP/1.1", upstream: "http://127.0.0.1:8000/api/report"
+2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: "GET /api/report HTTP/1.1", upstream: "http://127.0.0.1:8000/api/report"

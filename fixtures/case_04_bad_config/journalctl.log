@@ -1,0 +1,7 @@
+Dec 16 11:00:01 web02 systemd[1]: Started logrotate.service - Rotate log files.
+Dec 16 11:22:40 web02 sudo[5120]: deploy : TTY=pts/0 ; PWD=/etc/nginx ; USER=root ; COMMAND=/usr/bin/vi /etc/nginx/sites-enabled/shop.conf
+Dec 16 11:24:05 web02 systemd[1]: Reloading nginx.service - A high performance web server...
+Dec 16 11:24:05 web02 nginx[5188]: nginx: [emerg] unknown directive "proxy_passs" in /etc/nginx/sites-enabled/shop.conf:9
+Dec 16 11:24:05 web02 nginx[5188]: nginx: configuration file /etc/nginx/nginx.conf test failed
+Dec 16 11:24:05 web02 systemd[1]: nginx.service: Control process exited, code=exited, status=1/FAILURE
+Dec 16 11:24:05 web02 systemd[1]: Reload failed for nginx.service - A high performance web server.

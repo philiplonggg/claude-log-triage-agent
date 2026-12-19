@@ -1,0 +1,16 @@
+$ uptime
+ 02:15:30 up 41 days,  3:02,  1 user,  load average: 3.91, 3.40, 2.02
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.1Gi       1.4Gi       2.0Mi       1.3Gi       2.5Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        40G   14G   24G  37% /
+
+$ grep -E '^(PasswordAuthentication|PermitRootLogin|MaxStartups)' /etc/ssh/sshd_config
+PermitRootLogin yes
+PasswordAuthentication yes
+MaxStartups 10:30:100

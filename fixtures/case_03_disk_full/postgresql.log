@@ -1,0 +1,5 @@
+2026-12-15 08:30:00 UTC [901] LOG:  checkpoint starting: time
+2026-12-15 08:30:02 UTC [901] LOG:  checkpoint complete: wrote 41 buffers (0.3%)
+2026-12-15 08:40:59 UTC [1440] ERROR:  could not extend file "base/16384/24576": No space left on device
+2026-12-15 08:40:59 UTC [1440] HINT:  Check free disk space.
+2026-12-15 08:41:30 UTC [902] PANIC:  could not write to file "pg_wal/xlogtemp.902": No space left on device
