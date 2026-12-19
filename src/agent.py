@@ -22,9 +22,14 @@ SYSTEM = (
 )
 
 
-def investigate(client, model: str, tools: CaseTools, max_turns: int) -> list[dict]:
+DEFAULT_TICKET = "Triage this incident. Something on this host is failing."
+
+
+def investigate(
+    client, model: str, tools: CaseTools, max_turns: int, ticket: str = DEFAULT_TICKET
+) -> list[dict]:
     """Let Claude call tools until it stops asking or the turn budget runs out."""
-    messages = [{"role": "user", "content": "Triage this incident. The service is failing."}]
+    messages = [{"role": "user", "content": ticket}]
     for _ in range(max_turns):
         response = client.messages.create(
             model=model,
@@ -85,30 +90,40 @@ def write_report(client, model: str, messages: list[dict]) -> IncidentReport:
     return response.parsed_output
 
 
+def citation_problem(citation, tools: CaseTools) -> str | None:
+    """Why this citation is wrong, or None if the excerpt really is on that line."""
+    where = f"{citation.file}:{citation.line_number}"
+    if citation.file not in tools.filenames():
+        return f"{where}: no such file"
+    lines = tools.lines(citation.file)
+    if not 1 <= citation.line_number <= len(lines):
+        return f"{where}: line out of range"
+    excerpt = citation.excerpt.strip()
+    if not excerpt or excerpt not in lines[citation.line_number - 1]:
+        return f"{where}: excerpt does not match that line"
+    return None
+
+
 def check_citations(report: IncidentReport, tools: CaseTools) -> list[str]:
     """Return one message per problem. An empty list means every citation is real."""
     problems = []
     if not report.evidence_citations and not report.needs_more_evidence:
         problems.append("Report states a conclusion but cites no evidence.")
-    names = set(tools.filenames())
-    for c in report.evidence_citations:
-        where = f"{c.file}:{c.line_number}"
-        if c.file not in names:
-            problems.append(f"{where}: no such file")
-            continue
-        lines = tools.lines(c.file)
-        if not 1 <= c.line_number <= len(lines):
-            problems.append(f"{where}: line out of range")
-        elif not c.excerpt.strip() or c.excerpt.strip() not in lines[c.line_number - 1]:
-            problems.append(f"{where}: excerpt does not match that line")
+    problems += [p for c in report.evidence_citations if (p := citation_problem(c, tools))]
     return problems
 
 
-def triage(case_dir, client=None, model: str | None = None, max_turns: int = 8):
+def triage(
+    case_dir,
+    client=None,
+    model: str | None = None,
+    max_turns: int = 8,
+    ticket: str = DEFAULT_TICKET,
+):
     tools = CaseTools(case_dir)
     client = client or Anthropic()
     model = model or os.environ.get("TRIAGE_MODEL") or DEFAULT_MODEL
-    messages = investigate(client, model, tools, max_turns)
+    messages = investigate(client, model, tools, max_turns, ticket)
     report = write_report(client, model, messages)
     return report, check_citations(report, tools)
 
