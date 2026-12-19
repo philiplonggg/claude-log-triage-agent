@@ -91,7 +91,7 @@ def write_report(client, model: str, messages: list[dict]) -> IncidentReport:
 
 
 def citation_problem(citation, tools: CaseTools) -> str | None:
-    """Why this citation is wrong, or None if the excerpt really is on that line."""
+    """Why this citation is wrong, or None if the excerpt is that whole line."""
     where = f"{citation.file}:{citation.line_number}"
     if citation.file not in tools.filenames():
         return f"{where}: no such file"
@@ -99,7 +99,8 @@ def citation_problem(citation, tools: CaseTools) -> str | None:
     if not 1 <= citation.line_number <= len(lines):
         return f"{where}: line out of range"
     excerpt = citation.excerpt.strip()
-    if not excerpt or excerpt not in lines[citation.line_number - 1]:
+    # A fragment is not enough: a single character would match almost any line.
+    if not excerpt or excerpt != lines[citation.line_number - 1].strip():
         return f"{where}: excerpt does not match that line"
     return None
 

@@ -13,7 +13,10 @@ from src.tools import CaseTools
 CASE = Path(__file__).parents[1] / "fixtures" / "case_01_mysql_oom"
 
 
-def report(line_number=5, excerpt="Out of memory: Killed process 1042 (mysqld)"):
+OOM_LINE = (CASE / "syslog.log").read_text().splitlines()[4]
+
+
+def report(line_number=5, excerpt=OOM_LINE):
     return {
         "root_cause_category": "mysql_oom",
         "severity": "high",
@@ -61,5 +64,10 @@ def test_end_to_end_with_fake_api():
 
 def test_citation_checker_rejects_bad_citations():
     tools = CaseTools(CASE)
-    for bad in (report(line_number=99), report(line_number=1), report(excerpt="made up")):
+    for bad in (
+        report(line_number=99),
+        report(line_number=1),
+        report(excerpt="made up"),
+        report(excerpt="Out of memory"),  # real, but only a fragment
+    ):
         assert check_citations(IncidentReport.model_validate(bad), tools)

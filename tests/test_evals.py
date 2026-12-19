@@ -14,7 +14,7 @@ def test_ground_truth_matches_fixtures():
 
 def test_grade_counts_valid_citations():
     case = ROOT / "fixtures" / "case_04_bad_config"
-    good = {"file": "shop.conf", "line_number": 9, "excerpt": "proxy_passs"}
+    good = {"file": "shop.conf", "line_number": 9, "excerpt": "proxy_passs http://127.0.0.1:9002;"}
     report = IncidentReport(
         root_cause_category="config_error", severity="medium", summary="s",
         evidence_citations=[good, good | {"line_number": 1}],

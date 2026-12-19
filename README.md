@@ -1,7 +1,7 @@
 # Linux Incident Triage Agent
 
 Claude investigates a folder of server logs with three read-only tools, then returns a
-validated incident report. A deterministic check verifies that every quoted line exists.
+validated incident report. A deterministic check verifies every quoted line against the file.
 
 ## How it works
 
@@ -35,7 +35,7 @@ costs nothing. To run only the tests, skip the `.env` step.
 - Tools only read the one case folder, block path traversal and redact keys and passwords.
 - Tool schemas and the report schema are strict; the investigation loop is capped at 8 turns.
 - Grading uses no LLM judge: exact cause category, exact `needs_more_evidence`, and whether
-  each excerpt appears on the cited line.
+  each excerpt is exactly the whole cited line (ignoring indentation).
 
 ## Results (December 2026, synthetic logs, one run per case)
 
