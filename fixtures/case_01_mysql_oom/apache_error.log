@@ -1,0 +1,6 @@
+[Sat Dec 12 02:10:04.118233 2026] [mpm_prefork:notice] [pid 812] AH00163: Apache/2.4.58 (Ubuntu) configured -- resuming normal operations
+[Sat Dec 12 03:14:22.501877 2026] [php:warn] [pid 1931] [client 203.0.113.24:51544] PHP Warning:  mysqli_connect(): (HY000/2002): No such file or directory in /var/www/html/db.php on line 12
+[Sat Dec 12 03:14:22.502310 2026] [php:error] [pid 1931] [client 203.0.113.24:51544] PHP Fatal error:  Database connection failed in /var/www/html/db.php:14
+203.0.113.24 - - [12/Dec/2026:03:14:22 +0000] "GET /index.php HTTP/1.1" 500 185
+[Sat Dec 12 03:15:41.220145 2026] [php:warn] [pid 1934] [client 198.51.100.7:40212] PHP Warning:  mysqli_connect(): (HY000/2002): No such file or directory in /var/www/html/db.php on line 12
+198.51.100.7 - - [12/Dec/2026:03:15:41 +0000] "GET /login.php HTTP/1.1" 500 185

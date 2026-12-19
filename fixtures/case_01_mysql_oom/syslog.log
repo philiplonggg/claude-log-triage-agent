@@ -1,0 +1,8 @@
+Dec 12 03:05:01 web01 CRON[1877]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)
+Dec 12 03:09:12 web01 systemd[1]: Starting apt-daily.service - Daily apt download activities...
+Dec 12 03:09:14 web01 systemd[1]: Finished apt-daily.service - Daily apt download activities.
+Dec 12 03:13:57 web01 kernel: [86421.330912] apache2 invoked oom-killer: gfp_mask=0x140cca, order=0, oom_score_adj=0
+Dec 12 03:13:57 web01 kernel: [86421.331405] Out of memory: Killed process 1042 (mysqld) total-vm:1789432kB, anon-rss:402188kB, file-rss:0kB, shmem-rss:0kB
+Dec 12 03:13:58 web01 systemd[1]: mysql.service: A process of this unit has been killed by the OOM killer.
+Dec 12 03:13:58 web01 systemd[1]: mysql.service: Failed with result 'oom-kill'.
+Dec 12 03:15:01 web01 CRON[1940]: (root) CMD (command -v debian-sa1 > /dev/null && debian-sa1 1 1)

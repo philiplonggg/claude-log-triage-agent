@@ -1,0 +1,11 @@
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           957Mi       712Mi       150Mi       1.0Mi        95Mi       118Mi
+Swap:             0B          0B          0B
+
+$ systemctl status mysql
+x mysql.service - MySQL Community Server
+     Loaded: loaded (/lib/systemd/system/mysql.service; enabled; preset: enabled)
+     Active: inactive (dead) since Sat 2026-12-12 03:13:58 UTC; 6min ago
+    Process: 1042 ExecStart=/usr/sbin/mysqld (code=killed, signal=KILL)
+   Main PID: 1042 (code=killed, signal=KILL)
