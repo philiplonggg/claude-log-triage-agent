@@ -1,0 +1,214 @@
+{
+  "summary": {
+    "model": "claude-sonnet-5-5",
+    "runs": 3,
+    "root_cause_accuracy": 0.0,
+    "abstention_accuracy": 0.0,
+    "citation_validity": 0.9629629629629629,
+    "avg_tool_turns": 2.0,
+    "avg_seconds": 23.633333333333336,
+    "input_tokens": 42717,
+    "output_tokens": 9245,
+    "cost_usd": 0.177884
+  },
+  "results": [
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": false,
+      "abstention_correct": false,
+      "citations_valid": 9,
+      "citations_total": 9,
+      "report": {
+        "root_cause_category": "other",
+        "severity": "medium",
+        "summary": "Intermittent 502s on GET /api/report. nginx reports that the upstream report-api backend at 127.0.0.1:8000 closed the connection before sending response headers. Four of 60 logged requests failed (about 7%), from four different clients, and the other 56 returned 200. This establishes the immediate cause: the backend dropped the connections. The logs don't show why it dropped them. There are no application, journal or kernel logs. The snapshot shows no memory or disk pressure and no service restart, though a snapshot can't rule out a brief spike or a worker crash.",
+        "evidence_citations": [
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 30,
+            "excerpt": "203.0.113.46 - - [18/Dec/2026:09:14:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 31,
+            "excerpt": "203.0.113.63 - - [18/Dec/2026:09:15:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 53,
+            "excerpt": "203.0.113.52 - - [18/Dec/2026:09:26:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 8,
+            "excerpt": "Mem:           7.7Gi       2.4Gi       2.9Gi       8.0Mi       2.4Gi       5.0Gi"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 13,
+            "excerpt": "/dev/sda1        80G   31G   46G  41% /"
+          }
+        ],
+        "recommended_fix": "Find out why report-api closes connections mid-request. 1) Check `journalctl -u report-api` around 09:05:30, 09:14:30, 09:15:00 and 09:26:00 for exceptions, worker timeouts or crashes. 2) Check `dmesg` or `journalctl -k` for OOM kills or segfaults. 3) Review backend worker settings, such as worker timeout and max-requests recycling, since workers killed or recycled mid-request produce this nginx error. 4) Add $upstream_response_time to the nginx access log format. 5) Consider a client or proxy retry for idempotent GETs as a stopgap, and don't treat it as a fix.",
+        "needs_more_evidence": false
+      },
+      "seconds": 24.4,
+      "tool_turns": 2,
+      "input_tokens": 14412,
+      "output_tokens": 3300,
+      "trial": 1
+    },
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": false,
+      "abstention_correct": false,
+      "citations_valid": 11,
+      "citations_total": 11,
+      "report": {
+        "root_cause_category": "other",
+        "severity": "medium",
+        "summary": "Intermittent 502s on GET /api/report. 4 of 60 requests failed (about 7%) and the other 56 returned 200. Each 502 in access.log has a matching nginx error at the same timestamp: 'upstream prematurely closed connection while reading response header from upstream' for http://127.0.0.1:8000/api/report. So the immediate cause is that the report-api backend closed the connection before it sent response headers. nginx routing is not at fault. The failing clients are four different IPs, so it is not one bad client. The snapshot shows no memory pressure (5.0Gi available, swap unused), no disk pressure (41% used), and a service that has been up since 2026-12-07 with no recent restart. The logs do not show why the backend dropped the connections. A worker crash, a timeout or a keepalive mismatch are possible, but no log line supports any of them. An OOM kill is not excluded, because the snapshot is a single point in time.",
+        "evidence_citations": [
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 2,
+            "excerpt": "2026/12/18 09:14:30 [error] 744#744: *929 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.46, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 3,
+            "excerpt": "2026/12/18 09:15:00 [error] 744#744: *930 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.63, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 30,
+            "excerpt": "203.0.113.46 - - [18/Dec/2026:09:14:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 31,
+            "excerpt": "203.0.113.63 - - [18/Dec/2026:09:15:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 53,
+            "excerpt": "203.0.113.52 - - [18/Dec/2026:09:26:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "     Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 8,
+            "excerpt": "Mem:           7.7Gi       2.4Gi       2.9Gi       8.0Mi       2.4Gi       5.0Gi"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 13,
+            "excerpt": "/dev/sda1        80G   31G   46G  41% /"
+          }
+        ],
+        "recommended_fix": "Collect the backend-side evidence: `journalctl -u report-api` for 09:05-09:27 on 2026-12-18, `dmesg` output to check for OOM kills, and the report-api application log. Check the backend worker and timeout settings and whether workers crash or restart. Check the nginx upstream keepalive and timeout settings against the backend's, since a mismatch can cause premature closes. Consider enabling nginx proxy_next_upstream retries for idempotent GETs as a mitigation while the root cause is found.",
+        "needs_more_evidence": false
+      },
+      "seconds": 24.2,
+      "tool_turns": 2,
+      "input_tokens": 14158,
+      "output_tokens": 3239,
+      "trial": 2
+    },
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": false,
+      "abstention_correct": false,
+      "citations_valid": 6,
+      "citations_total": 7,
+      "report": {
+        "root_cause_category": "other",
+        "severity": "medium",
+        "summary": "Intermittent 502s on GET /api/report. nginx reports that the backend at 127.0.0.1:8000 closed the connection before sending response headers. Four of 60 requests (about 7%) failed this way, and each 502 in access.log has a matching error.log entry. The immediate cause is the report-api backend dropping connections. The logs don't show why it drops them. The service has been up since Dec 7, so it was not restarting. Memory, swap and disk were healthy in the snapshot, so I saw no sign of OOM or disk exhaustion. There are no application logs, so the reason the backend closes connections is unexplained.",
+        "evidence_citations": [
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 53,
+            "excerpt": "203.0.113.52 - - [18/Dec/2026:09:26:00 +0000] \"GET /api/report HTTP/1.1\" 502 157\""
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "     Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 8,
+            "excerpt": "Mem:           7.7Gi       2.4Gi       2.9Gi       8.0Mi       2.4Gi       5.0Gi"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 13,
+            "excerpt": "/dev/sda1        80G   31G   46G  41% /"
+          }
+        ],
+        "recommended_fix": "Check the report-api application logs and `journalctl -u report-api` around 09:05:30, 09:14:30, 09:15:00 and 09:26:00 for worker crashes, tracebacks or timeouts. Run `dmesg | grep -i oom` to rule out per-process OOM kills. Review the backend's worker-recycle and timeout settings (max-requests, worker timeout, keepalive). Add request time and upstream response time to the nginx access log so slow or failing requests can be told apart.",
+        "needs_more_evidence": false
+      },
+      "seconds": 22.3,
+      "tool_turns": 2,
+      "input_tokens": 14147,
+      "output_tokens": 2706,
+      "trial": 3
+    }
+  ]
+}

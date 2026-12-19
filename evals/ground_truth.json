@@ -1,0 +1,32 @@
+{
+  "case_01_mysql_oom": {
+    "ticket": "The website is returning errors.",
+    "root_cause_category": "mysql_oom",
+    "needs_more_evidence": false
+  },
+  "case_02_ssh_bruteforce": {
+    "ticket": "Load alert on the bastion host, and some SSH logins are being dropped.",
+    "root_cause_category": "ssh_bruteforce",
+    "needs_more_evidence": false
+  },
+  "case_03_disk_full": {
+    "ticket": "Customers cannot place orders.",
+    "root_cause_category": "disk_full",
+    "needs_more_evidence": false
+  },
+  "case_04_bad_config": {
+    "ticket": "A new API route deployed this morning returns 404.",
+    "root_cause_category": "config_error",
+    "needs_more_evidence": false
+  },
+  "case_05_red_herring": {
+    "ticket": "Some users say the site is not working properly.",
+    "root_cause_category": "permission_error",
+    "needs_more_evidence": false
+  },
+  "case_06_insufficient": {
+    "ticket": "The report API fails now and then.",
+    "root_cause_category": "unknown",
+    "needs_more_evidence": true
+  }
+}

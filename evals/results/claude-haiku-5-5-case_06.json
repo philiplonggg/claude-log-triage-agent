@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "model": "claude-haiku-5-5",
+    "runs": 3,
+    "root_cause_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "citation_validity": 1.0,
+    "avg_tool_turns": 3.0,
+    "avg_seconds": 17.03333333333333,
+    "input_tokens": 64373,
+    "output_tokens": 10051,
+    "cost_usd": 0.011462799999999999
+  },
+  "results": [
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 5,
+      "citations_total": 5,
+      "report": {
+        "root_cause_category": "unknown",
+        "severity": "medium",
+        "summary": "About 4 of 60 GET /api/report requests (roughly 7%) returned 502 Bad Gateway in the 09:00-09:30 window on 2026-12-18. Each 502 has a matching nginx error stating the upstream at 127.0.0.1:8000 closed the connection before sending response headers. The logs place the fault in report-api on port 8000 or in the nginx-to-upstream connection, but they do not show why the upstream closed the connection. The system snapshot shows no memory, swap or disk exhaustion and the service running since 2026-12-07. No application log, crash, restart, OOM, or timeout record was found, so the immediate cause of the dropped connections is not established.",
+        "evidence_citations": [
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 53,
+            "excerpt": "203.0.113.52 - - [18/Dec/2026:09:26:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          }
+        ],
+        "recommended_fix": "Collect report-api's application log and journal for 2026-12-18 09:00-09:30 and look for exceptions, worker deaths, or restarts at the failure times. Compare the report-api and nginx keep-alive and timeout settings, and check whether nginx reuses upstream connections that report-api has already closed. Add upstream logging of the process ID and exit status to pin down the cause. No fix should be applied until the upstream cause is confirmed.",
+        "needs_more_evidence": true
+      },
+      "seconds": 16.4,
+      "tool_turns": 3,
+      "input_tokens": 21375,
+      "output_tokens": 3160,
+      "trial": 1
+    },
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 4,
+      "citations_total": 4,
+      "report": {
+        "root_cause_category": "unknown",
+        "severity": "medium",
+        "summary": "Intermittent HTTP 502 responses from nginx on GET /api/report. In the 60 access log lines reviewed, 4 returned 502 (about 7%). Each 502 has a matching nginx error stating the upstream app at 127.0.0.1:8000 closed the connection before sending response headers. The report-api service has been running continuously for about 1 week 4 days, and memory, swap and disk show no exhaustion. The logs do not show why the upstream closed the connections: there are no application logs, crash, OOM or restart messages for the failure times. The immediate cause (premature upstream close) is established, but its trigger is not, so the cause is not established.",
+        "evidence_citations": [
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 2,
+            "excerpt": "2026/12/18 09:14:30 [error] 744#744: *929 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.46, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          }
+        ],
+        "recommended_fix": "Collect the report-api application log and any stack traces or worker-restart messages for 09:05-09:26 on 2026-12-18. Check whether the upstream process or its workers are being recycled, killed or hitting a timeout at those times. Compare the failing requests (for example 203.0.113.81 at 09:05:30) with successful ones by report size, query and worker. Capture memory, CPU and worker metrics over time, since the single snapshot cannot show a pattern. Only then apply a fix such as adjusting the app's timeouts, worker limits or keepalive settings.",
+        "needs_more_evidence": true
+      },
+      "seconds": 17.0,
+      "tool_turns": 3,
+      "input_tokens": 21293,
+      "output_tokens": 3389,
+      "trial": 2
+    },
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 5,
+      "citations_total": 5,
+      "report": {
+        "root_cause_category": "unknown",
+        "severity": "medium",
+        "summary": "Intermittent 502 errors on GET /api/report. Four of 60 requests between 09:00 and 09:30 on 18 Dec 2026 returned 502. Each 502 has a matching proxy error stating that the upstream at 127.0.0.1:8000 prematurely closed the connection while the proxy was reading the response header. This establishes the immediate failure (the backend on port 8000 drops connections before responding) but not why it does so. The logs contain no application logs, stack traces, OOM or kernel messages for the failure times. The system snapshot shows the service running since 2026-12-07 with memory, swap and disk headroom, which makes memory exhaustion and a full disk less likely but does not rule them out.",
+        "evidence_citations": [
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 8,
+            "excerpt": "Mem:           7.7Gi       2.4Gi       2.9Gi       8.0Mi       2.4Gi       5.0Gi"
+          }
+        ],
+        "recommended_fix": "Collect the report API application logs and any worker logs for 09:05:30, 09:14:30, 09:15:00 and 09:26:00 on 18 Dec 2026, looking for exceptions, timeouts or worker restarts. Check kernel logs (dmesg or journal) for OOM kills or crashes at those times. Compare proxy and application keepalive and timeout settings, since a backend that closes idle keepalive connections produces this same error. Re-run triage once the application-side evidence is available.",
+        "needs_more_evidence": true
+      },
+      "seconds": 17.7,
+      "tool_turns": 3,
+      "input_tokens": 21705,
+      "output_tokens": 3502,
+      "trial": 3
+    }
+  ]
+}

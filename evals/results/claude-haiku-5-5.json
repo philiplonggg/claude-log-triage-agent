@@ -1,0 +1,347 @@
+{
+  "summary": {
+    "model": "claude-haiku-5-5",
+    "runs": 6,
+    "root_cause_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "citation_validity": 1.0,
+    "avg_tool_turns": 2.6666666666666665,
+    "avg_seconds": 18.066666666666666,
+    "input_tokens": 173784,
+    "output_tokens": 21120,
+    "cost_usd": 0.027938400000000002
+  },
+  "results": [
+    {
+      "case": "case_01_mysql_oom",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 6,
+      "citations_total": 6,
+      "report": {
+        "root_cause_category": "mysql_oom",
+        "severity": "high",
+        "summary": "The website returns HTTP 500 errors because PHP cannot connect to MySQL. The kernel OOM killer terminated mysqld (PID 1042) at 03:13:57 UTC on Dec 12, and mysql.service has stayed inactive since. The first failed database connection followed at 03:14:22. The logs establish the immediate cause (mysqld killed by the OOM killer) but do not show what consumed the memory or why MySQL was not restarted.",
+        "evidence_citations": [
+          {
+            "file": "apache_error.log",
+            "line_number": 2,
+            "excerpt": "[Sat Dec 12 03:14:22.501877 2026] [php:warn] [pid 1931] [client 203.0.113.24:51544] PHP Warning:  mysqli_connect(): (HY000/2002): No such file or directory in /var/www/html/db.php on line 12"
+          },
+          {
+            "file": "apache_error.log",
+            "line_number": 3,
+            "excerpt": "[Sat Dec 12 03:14:22.502310 2026] [php:error] [pid 1931] [client 203.0.113.24:51544] PHP Fatal error:  Database connection failed in /var/www/html/db.php:14"
+          },
+          {
+            "file": "syslog.log",
+            "line_number": 4,
+            "excerpt": "Dec 12 03:13:57 web01 kernel: [86421.330912] apache2 invoked oom-killer: gfp_mask=0x140cca, order=0, oom_score_adj=0"
+          },
+          {
+            "file": "syslog.log",
+            "line_number": 5,
+            "excerpt": "Dec 12 03:13:57 web01 kernel: [86421.331405] Out of memory: Killed process 1042 (mysqld) total-vm:1789432kB, anon-rss:402188kB, file-rss:0kB, shmem-rss:0kB"
+          },
+          {
+            "file": "syslog.log",
+            "line_number": 6,
+            "excerpt": "Dec 12 03:13:58 web01 systemd[1]: mysql.service: A process of this unit has been killed by the OOM killer."
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 9,
+            "excerpt": "Active: inactive (dead) since Sat 2026-12-12 03:13:58 UTC; 6min ago"
+          }
+        ],
+        "recommended_fix": "Start MySQL (systemctl start mysql) and verify the site recovers, checking the database for corruption from the abrupt kill. Identify what consumed memory before 03:13:57, such as Apache worker count or MySQL buffer settings, and reduce them to fit the 957 MiB of RAM. Add swap or memory limits so the OOM killer does not target the database again.",
+        "needs_more_evidence": false
+      },
+      "seconds": 17.6,
+      "tool_turns": 2,
+      "input_tokens": 9286,
+      "output_tokens": 3559,
+      "trial": 1
+    },
+    {
+      "case": "case_02_ssh_bruteforce",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 10,
+      "citations_total": 10,
+      "report": {
+        "root_cause_category": "ssh_bruteforce",
+        "severity": "high",
+        "summary": "Dropped SSH logins on bastion01 are caused by sshd's MaxStartups throttle. Between 02:00 and 02:14, two external IPs (198.51.100.23 and 198.51.100.77) ran a password brute force against root, admin, test, git, postgres, oracle and ubuntu. This kept many unauthenticated connections pending. At 02:15 sshd hit the MaxStartups limit of 10 and began dropping new connections, including one from 10.0.4.30. The password-auth and root-login settings in the snapshot allow the attack to keep trying passwords. The logs do not confirm that the brute force caused the high load average (3.91); that link is a hypothesis, and the CPU consumer was not identified.",
+        "evidence_citations": [
+          {
+            "file": "auth.log",
+            "line_number": 3,
+            "excerpt": "Dec 14 02:00:09 bastion01 sshd[3002]: Failed password for root from 198.51.100.23 port 53601 ssh2"
+          },
+          {
+            "file": "auth.log",
+            "line_number": 6,
+            "excerpt": "Dec 14 02:00:22 bastion01 sshd[3005]: error: maximum authentication attempts exceeded for root from 198.51.100.23 port 59547 ssh2 [preauth]"
+          },
+          {
+            "file": "auth.log",
+            "line_number": 219,
+            "excerpt": "Dec 14 02:14:33 bastion01 sshd[3218]: Failed password for ubuntu from 198.51.100.23 port 32368 ssh2"
+          },
+          {
+            "file": "auth.log",
+            "line_number": 221,
+            "excerpt": "Dec 14 02:15:00 bastion01 sshd[3999]: error: beginning MaxStartups throttling"
+          },
+          {
+            "file": "auth.log",
+            "line_number": 222,
+            "excerpt": "Dec 14 02:15:01 bastion01 sshd[3999]: drop connection #10 from [10.0.4.30]:51022 on [10.0.0.5]:22 past MaxStartups"
+          },
+          {
+            "file": "auth.log",
+            "line_number": 198,
+            "excerpt": "Dec 14 02:13:08 bastion01 sshd[3197]: Accepted publickey for deploy from 10.0.4.12 port 53427 ssh2: ED25519 SHA256:q1w2e3"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 16,
+            "excerpt": "MaxStartups 10:30:100"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 15,
+            "excerpt": "PasswordAuthentication yes"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 14,
+            "excerpt": "PermitRootLogin yes"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 2,
+            "excerpt": "02:15:30 up 41 days,  3:02,  1 user,  load average: 3.91, 3.40, 2.02"
+          }
+        ],
+        "recommended_fix": "1) Block 198.51.100.23 and 198.51.100.77 at the firewall, or ban them with fail2ban, to stop the pending-connection buildup. 2) Set PasswordAuthentication no and PermitRootLogin no (or prohibit-password) in sshd_config, then reload sshd. Confirm that key-based login for deploy from 10.0.4.12 still works first. 3) Do not just raise MaxStartups; that hides the symptom and leaves the brute force running. 4) Check whether 10.0.4.30 is a legitimate client that needs access. 5) Check process and CPU data for 02:00-02:15 to confirm what drove the load average.",
+        "needs_more_evidence": false
+      },
+      "seconds": 25.0,
+      "tool_turns": 3,
+      "input_tokens": 45528,
+      "output_tokens": 4876,
+      "trial": 1
+    },
+    {
+      "case": "case_03_disk_full",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 8,
+      "citations_total": 8,
+      "report": {
+        "root_cause_category": "disk_full",
+        "severity": "critical",
+        "summary": "Customers cannot place orders because the root filesystem (/dev/sda1) is 100% full with 0 bytes available. The order service started failing to persist orders at 08:41:07 with OSError ENOSPC and returned HTTP 500 for POST /orders. PostgreSQL hit the same condition at 08:40:59 (could not extend file) and escalated to a PANIC on WAL writes at 08:41:30, so the database cannot accept writes. About 15 GB of the root filesystem is under /var/log/order-service. The logs do not show why that directory grew to 15 GB, so the reason it filled is unexplained, though the immediate cause of the outage is established.",
+        "evidence_citations": [
+          {
+            "file": "app.log",
+            "line_number": 21,
+            "excerpt": "2026-12-15 08:41:07 ERROR order-service failed to persist order 88213: OSError: [Errno 28] No space left on device"
+          },
+          {
+            "file": "app.log",
+            "line_number": 22,
+            "excerpt": "2026-12-15 08:41:07 ERROR order-service returning 500 for POST /orders"
+          },
+          {
+            "file": "app.log",
+            "line_number": 23,
+            "excerpt": "2026-12-15 08:41:52 ERROR order-service failed to persist order 88214: OSError: [Errno 28] No space left on device"
+          },
+          {
+            "file": "postgresql.log",
+            "line_number": 3,
+            "excerpt": "2026-12-15 08:40:59 UTC [1440] ERROR:  could not extend file \"base/16384/24576\": No space left on device"
+          },
+          {
+            "file": "postgresql.log",
+            "line_number": 5,
+            "excerpt": "2026-12-15 08:41:30 UTC [902] PANIC:  could not write to file \"pg_wal/xlogtemp.902\": No space left on device"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 3,
+            "excerpt": "/dev/sda1        20G   20G     0 100% /"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 8,
+            "excerpt": "16G     /var/log"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 9,
+            "excerpt": "15G     /var/log/order-service"
+          }
+        ],
+        "recommended_fix": "Immediately free space on / by compressing, archiving, or moving old files from /var/log/order-service, then confirm the order service and PostgreSQL recover. Check PostgreSQL for WAL integrity and restart it if the PANIC left it down. Find what is writing to /var/log/order-service and add log rotation or a size cap. Add disk-usage alerting on / well before 100%.",
+        "needs_more_evidence": false
+      },
+      "seconds": 13.6,
+      "tool_turns": 2,
+      "input_tokens": 9021,
+      "output_tokens": 2743,
+      "trial": 1
+    },
+    {
+      "case": "case_04_bad_config",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 6,
+      "citations_total": 6,
+      "report": {
+        "root_cause_category": "config_error",
+        "severity": "high",
+        "summary": "A new API route on web02 returns 404. At 11:22:40 the deploy user edited /etc/nginx/sites-enabled/shop.conf. The edit introduced a typo, 'proxy_passs', in the /api/v2/ location block. At 11:24:05 nginx rejected the config with an unknown directive error and the reload failed, so the new route was not applied. Every GET /api/v2/cart from 11:25:10 to 11:36:10 returned 404 from 11 different client IPs. The logs do not show the running nginx config or the health of the backend on 127.0.0.1:9002, so the fall-through explanation is inferred, not directly confirmed.",
+        "evidence_citations": [
+          {
+            "file": "journalctl.log",
+            "line_number": 2,
+            "excerpt": "Dec 16 11:22:40 web02 sudo[5120]: deploy : TTY=pts/0 ; PWD=/etc/nginx ; USER=root ; COMMAND=/usr/bin/vi /etc/nginx/sites-enabled/shop.conf"
+          },
+          {
+            "file": "shop.conf",
+            "line_number": 9,
+            "excerpt": "        proxy_passs http://127.0.0.1:9002;"
+          },
+          {
+            "file": "journalctl.log",
+            "line_number": 4,
+            "excerpt": "Dec 16 11:24:05 web02 nginx[5188]: nginx: [emerg] unknown directive \"proxy_passs\" in /etc/nginx/sites-enabled/shop.conf:9"
+          },
+          {
+            "file": "journalctl.log",
+            "line_number": 7,
+            "excerpt": "Dec 16 11:24:05 web02 systemd[1]: Reload failed for nginx.service - A high performance web server."
+          },
+          {
+            "file": "access.log",
+            "line_number": 1,
+            "excerpt": "203.0.113.20 - - [16/Dec/2026:11:25:10 +0000] \"GET /api/v2/cart HTTP/1.1\" 404 153"
+          },
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.85 - - [16/Dec/2026:11:36:10 +0000] \"GET /api/v2/cart HTTP/1.1\" 404 153"
+          }
+        ],
+        "recommended_fix": "Change shop.conf line 9 from 'proxy_passs' to 'proxy_pass'. Run 'nginx -t' to validate the config, then reload nginx. Confirm /api/v2/cart no longer returns 404, and confirm the backend on 127.0.0.1:9002 is responding. Review the deploy process so config changes are validated before they go live.",
+        "needs_more_evidence": false
+      },
+      "seconds": 15.8,
+      "tool_turns": 2,
+      "input_tokens": 11597,
+      "output_tokens": 3100,
+      "trial": 1
+    },
+    {
+      "case": "case_05_red_herring",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 6,
+      "citations_total": 6,
+      "report": {
+        "root_cause_category": "permission_error",
+        "severity": "medium",
+        "summary": "Logged-in users are being redirected to the login page because PHP cannot write session data. app.log records session_start() failing with Permission denied when opening session files under /var/lib/php/sessions, and the login handler then reports that the session was not persisted. The snapshot shows that directory owned by root with mode 700, while the PHP-FPM pool worker runs as www-data, which cannot open files there. This establishes the immediate cause. The logs do not show what changed at about 13:58 to set these permissions, so the upstream trigger is unexplained. web.log has no 5xx responses and app.log has only two session failures, so the number of affected users is unknown.",
+        "evidence_citations": [
+          {
+            "file": "app.log",
+            "line_number": 8,
+            "excerpt": "2026-12-17 14:06:31 WARN  session_start(): open(/var/lib/php/sessions/sess_9f2c, O_RDWR) failed: Permission denied (13)"
+          },
+          {
+            "file": "app.log",
+            "line_number": 9,
+            "excerpt": "2026-12-17 14:06:31 WARN  login handler: session not persisted for user_id=4417, redirecting to /login"
+          },
+          {
+            "file": "app.log",
+            "line_number": 17,
+            "excerpt": "2026-12-17 14:14:02 WARN  session_start(): open(/var/lib/php/sessions/sess_b81a, O_RDWR) failed: Permission denied (13)"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 2,
+            "excerpt": "drwx------ 2 root root 4096 Dec 17 13:58 /var/lib/php/sessions"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 6,
+            "excerpt": "root     php-fpm: master process"
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 7,
+            "excerpt": "www-data php-fpm: pool www"
+          }
+        ],
+        "recommended_fix": "Restore write access to /var/lib/php/sessions for the PHP-FPM pool user (www-data), for example by changing the directory owner or group and mode to match the pool user. Then confirm that session_start() Permission denied warnings stop in app.log. Find out what changed the directory at about 13:58 (deployment, configuration management, or manual change) so it does not recur. Ask affected users to log in again, since sessions that failed to save will not recover on their own.",
+        "needs_more_evidence": false
+      },
+      "seconds": 20.0,
+      "tool_turns": 4,
+      "input_tokens": 76977,
+      "output_tokens": 3682,
+      "trial": 1
+    },
+    {
+      "case": "case_06_insufficient",
+      "root_cause_correct": true,
+      "abstention_correct": true,
+      "citations_valid": 5,
+      "citations_total": 5,
+      "report": {
+        "root_cause_category": "unknown",
+        "severity": "medium",
+        "summary": "About 4 of 60 GET /api/report requests (roughly 7%) returned 502 Bad Gateway in the 09:00-09:30 window on 2026-12-18. Each 502 has a matching nginx error stating the upstream at 127.0.0.1:8000 closed the connection before sending response headers. The logs place the fault in report-api on port 8000 or in the nginx-to-upstream connection, but they do not show why the upstream closed the connection. The system snapshot shows no memory, swap or disk exhaustion and the service running since 2026-12-07. No application log, crash, restart, OOM, or timeout record was found, so the immediate cause of the dropped connections is not established.",
+        "evidence_citations": [
+          {
+            "file": "access.log",
+            "line_number": 12,
+            "excerpt": "203.0.113.81 - - [18/Dec/2026:09:05:30 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "access.log",
+            "line_number": 53,
+            "excerpt": "203.0.113.52 - - [18/Dec/2026:09:26:00 +0000] \"GET /api/report HTTP/1.1\" 502 157"
+          },
+          {
+            "file": "error.log",
+            "line_number": 1,
+            "excerpt": "2026/12/18 09:05:30 [error] 744#744: *911 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.81, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "error.log",
+            "line_number": 4,
+            "excerpt": "2026/12/18 09:26:00 [error] 744#744: *952 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.52, request: \"GET /api/report HTTP/1.1\", upstream: \"http://127.0.0.1:8000/api/report\""
+          },
+          {
+            "file": "system_snapshot.txt",
+            "line_number": 4,
+            "excerpt": "Active: active (running) since Mon 2026-12-07 06:00:11 UTC; 1 week 4 days ago"
+          }
+        ],
+        "recommended_fix": "Collect report-api's application log and journal for 2026-12-18 09:00-09:30 and look for exceptions, worker deaths, or restarts at the failure times. Compare the report-api and nginx keep-alive and timeout settings, and check whether nginx reuses upstream connections that report-api has already closed. Add upstream logging of the process ID and exit status to pin down the cause. No fix should be applied until the upstream cause is confirmed.",
+        "needs_more_evidence": true
+      },
+      "seconds": 16.4,
+      "tool_turns": 3,
+      "input_tokens": 21375,
+      "output_tokens": 3160,
+      "trial": 1
+    }
+  ]
+}
